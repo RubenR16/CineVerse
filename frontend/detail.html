@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles</title>
+    <!-- Scripts -->
+    <script src="js/config.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+
+</head>
+<body>
+
+    <section>
+        <h1>Titulo:</h1> 
+        <h1 id="titulo"></h1>
+    </section>
+    <section id="imagen"></section>
+    <section>
+        <h1>Rating :</h1><p id="rating"></p>
+        <p id="FechaEstreno"></p>
+        <p id="Duración"></p>
+        <p id="génerosArray"></p>
+    </section>
+        <!-- Botones de listas (solo para usuarios logueados) -->
+    <section id="botones-listas">
+        <!-- Se cargarán dinámicamente -->
+    </section>
+    <section>
+        <table>
+            <tbody>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="sinopsis"> <p>Mins</p></section>
+
+    <section id="chat">
+        <h2>Comentarios</h2>
+    
+        <!-- Lista de mensajes -->
+        <div id="mensajes"></div>
+    
+        <!-- Formulario (solo logueados) -->
+        <div id="formulario-chat"></div>
+    </section>
+    
+
+    <script>
+
+         document.addEventListener('DOMContentLoaded', function() {
+
+            let contentId = null
+
+
+
+            const params = new URLSearchParams(window.location.search)
+            const tmdbId = params.get('id')    // "550"
+            const type = params.get('type')    // "movie"
+
+            async function cargarBotonesListas(data) {
+
+                const contenidoGuardado = await API.saveContent({
+                    tmdb_id: data.id,
+                    type: type,           // 'movie' (viene de la URL)
+                    title: data.title,
+                    synopsis: data.overview,
+                    year: new Date(data.release_date).getFullYear(),
+                    poster_url: TMDB.getImageUrl(data.poster_path),
+                    rating: data.vote_average
+                })
+
+                contentId = contenidoGuardado.data.id
+
+                const resultado = await API.getLists()
+                const listas = resultado.data
+
+                const contenedor = document.getElementById('botones-listas')
+                listas.forEach(lista => {
+                    const btn = document.createElement('button')
+                    btn.textContent = `+ ${lista.name}`
+                    btn.onclick = () => añadirALista(lista.id, contentId)
+                    contenedor.appendChild(btn)
+                })
+
+            }
+
+            async function añadirALista(listId, contentId) {
+                try {
+                    await API.addToList(listId, contentId)
+                    alert('¡Añadido correctamente!')
+                } catch (error) {
+                    alert(error.message)
+                }
+            }
+
+            async function cargarMensajes() {
+                const resultado = await API.getMessages(contentId)
+                const mensajes = resultado.data
+
+                const contenedor = document.getElementById('mensajes')
+                contenedor.innerHTML = ''
+
+                mensajes.forEach(mensaje => {
+                    const elem = document.createElement('div')
+                    elem.innerHTML = `
+                        <p><strong>${mensaje.username}</strong></p>
+                        <p>${mensaje.message}</p>
+                    `
+                    contenedor.appendChild(elem)
+                })
+            }
+
+            async function enviarMensaje() {
+                const mensaje = document.getElementById('input-mensaje').value
+                if (!mensaje.trim()) return
+
+                try {
+                    await API.sendMessage(contentId, mensaje)
+                    document.getElementById('input-mensaje').value = ''
+                    cargarMensajes()  // ← Recargar mensajes
+                } catch (error) {
+                    alert(error.message)
+                }
+            }
+            window.enviarMensaje = enviarMensaje
+
+            function mostrarFormularioChat() {
+                const formulario = document.getElementById('formulario-chat')
+                formulario.innerHTML = `
+                    <input type="text" id="input-mensaje" placeholder="Escribe un comentario...">
+                    <button onclick="enviarMensaje()">Enviar</button>
+                `
+            }
+
+
+            async function cargarDetalles() {
+                let data
+
+                if (type === 'tv') {
+                    data = await TMDB.getSeriesDetails(tmdbId)  // ← Series
+                } else {
+                    data = await TMDB.getMovieDetails(tmdbId)   // ← Películas
+                }
+
+                console.log(data)
+                document.getElementById('sinopsis').textContent = data.overview
+                document.getElementById('titulo').textContent = data.title
+                document.getElementById('rating').textContent = data.vote_average.toFixed(1)
+
+                const generos = data.genres.map(g => g.name).join(', ')
+                
+                document.getElementById('génerosArray').textContent = generos
+
+                const fecha = new Date(data.release_date || data.first_air_date).getFullYear()
+                document.getElementById('FechaEstreno').textContent = fecha
+
+                const duracion = data.runtime 
+                    ? data.runtime + ' Mins'
+                    : data.episode_run_time?.[0] 
+                        ? data.episode_run_time[0] + ' Mins'
+                        : 'Duración desconocida'  // ← Si no hay duración
+
+                document.getElementById('Duración').textContent = duracion       
+
+                const tbody = document.querySelector('tbody')
+                const actores = data.credits.cast.slice(0, 5)
+
+                actores.forEach(actor => {
+
+                    const fila = document.createElement('tr')
+                    fila.innerHTML = `
+                        <td>${actor.name} (${actor.character})</td>
+                        <td><img src="${TMDB.getImageUrl(actor.profile_path)}"></td>
+                    `
+                    tbody.appendChild(fila)
+                })
+
+
+                const img = document.createElement('img')
+                img.src = TMDB.getImageUrl(data.poster_path)                
+                document.getElementById('imagen').appendChild(img)
+
+                if (Auth.isAuthenticated()) {
+                    await cargarBotonesListas(data)
+                    mostrarFormularioChat()
+                }
+
+                cargarMensajes()
+
+            }
+
+            cargarDetalles()
+
+            
+
+            
+        })
+        
+
+    </script>
+</body>
+</html>

@@ -46,7 +46,7 @@ const getListItems = async (req, res, next) => {
             FROM list_items li
             JOIN content c ON li.content_id = c.id 
             WHERE li.list_id = ?
-            ORDER BY li.added_ar DESC`, [listId]
+            ORDER BY li.added_at DESC`, [listId]
         );
 
         res.json({

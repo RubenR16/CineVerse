@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil</title>
+
+    <script src="js/config.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+
+
+    <!-- Datos del usuario -->
+    <section id="perfil">
+        <h1 id="username"></h1>
+        <p id="email"></p>
+    </section>
+
+    <!-- Listas -->
+    <section id="listas">
+    </section>
+    <section id="items-lista">
+    </section>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!Auth.isAuthenticated()) {
+            window.location.href = 'login.html'
+            return
+        }
+
+        let listaActualId = null
+        let listaActualNombre = null
+
+        async function eliminarDeLista(listId, contentId) {
+            try {
+                await API.removeFromList(listId, contentId)
+                cargarItemsLista(listaActualId,listaActualNombre)
+                cargarListas()
+            } catch (error) {
+                alert(error.message)
+            }
+        }
+
+        window.eliminarDeLista = eliminarDeLista
+
+        async function cargarItemsLista(listId, nombreLista) {
+
+            listaActualId = listId
+            listaActualNombre = nombreLista
+
+            const resultado = await API.getListItems(listId)
+            const items = resultado.data
+
+            const contenedor = document.getElementById('items-lista')
+            contenedor.innerHTML = `<h2>Lista: ${nombreLista}</h2>`
+
+            items.forEach(item => {
+
+                const elem = document.createElement('div')
+                elem.innerHTML = `
+                    <img src="${item.poster_url}">
+                    <p>${item.title}</p>
+                    <p>${item.year}</p>
+                    <button onclick="eliminarDeLista(${listId}, ${item.content_id})">Eliminar</button>
+                `
+                contenedor.appendChild(elem)
+            })
+
+        }
+
+        async function cargarListas() {
+
+            const resultado = await API.getLists()
+            const listas = resultado.data
+
+            const contenedor = document.getElementById('listas')
+            contenedor.innerHTML = ''
+
+            listas.forEach(lista => {
+                const elem = document.createElement('p')
+                elem.innerHTML = `${lista.name} (${lista.items_count})`
+                elem.style.cursor = 'pointer'
+                elem.onclick = () => cargarItemsLista(lista.id, lista.name)
+                contenedor.appendChild(elem)
+
+            })
+
+
+        }
+
+        async function cargarPerfil() {
+            const user = Auth.getUser()
+
+            document.getElementById('username').textContent = user.username
+            document.getElementById('email').textContent = user.email
+            // Mostrar username y email
+
+            cargarListas()
+
+
+        }
+
+
+        cargarPerfil()
+    })
+
+
+    </script>
+</body>
+</html>

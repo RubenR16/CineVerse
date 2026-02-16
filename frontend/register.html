@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+</head>
+<body>
+
+    <form  id="formularioRegister" action="" method="post">
+        <div>
+            <label for="username">Usuario</label>
+            <input type="text" name="username" id="username">
+        </div>
+        <div>
+            <label for="email">Email</label>
+            <input type="text" name="email" id="email">
+        </div>
+        <div>
+            <label for="password">Contraseña</label>
+            <input type="password" name="password" id="password">
+        </div>
+        <div>
+            <label for="repeatPassword">Confirma tu contraseña</label>
+            <input type="password" name="repeatPassword" id="repeatPassword">
+        </div>
+        <div>
+            <button type="submit">Registrar</button>
+        </div>
+    </form>
+
+
+    <script>
+        const formularioRegister = document.getElementById('formularioRegister')
+
+        formularioRegister.addEventListener('submit', async function(event) {
+            event.preventDefault()
+
+            const username = document.getElementById('username').value
+            const email = document.getElementById('email').value
+            const password = document.getElementById('password').value
+            const repeatPassword = document.getElementById('repeatPassword').value
+            
+            try{
+
+                if (!username || !email || !password) {
+                    alert('Por favor, complete todos los campos')
+                    return
+                }
+
+                if (password.length < 6) {
+                    alert('La contraseña debe tener al menos 6 caracteres')
+                    return
+                }
+
+                if (password !== repeatPassword) {
+                    alert('La contraseña no coincide')
+                    return
+                }
+
+                
+
+                const resultado = await API.register(username, email, password)
+
+                const token = resultado.data.token
+                const user = resultado.data.user
+
+                Auth.setAuth(token, user)
+                console.log('¡Evento capturado!')
+                window.location.href = 'index.html';
+
+
+            } catch (error) {
+                alert(error.message || 'Error al iniciar sesión')
+            }
+            
+            
+        })
+    </script>
+</body>
+</html>

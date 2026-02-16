@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CineVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+    <div class="container mx-auto px-4">
+        <div class="max-w-md mx-auto">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <a href="index.html" class="text-4xl font-bold text-blue-500">
+                    <i class="fas fa-film mr-2"></i>CineVerse
+                </a>
+                <p class="text-gray-400 mt-2">Inicia sesión en tu cuenta</p>
+            </div>
+
+            <!-- Formulario -->
+            <div class="bg-gray-800 rounded-lg shadow-xl p-8">
+                <form id="formularioLogin" class="space-y-6">
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium mb-2">
+                            <i class="fas fa-envelope mr-2"></i>Email
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            required
+                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none transition"
+                            placeholder="tu@email.com"
+                        >
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium mb-2">
+                            <i class="fas fa-lock mr-2"></i>Contraseña
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            required
+                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none transition"
+                            placeholder="Tu contraseña"
+                        >
+                    </div>
+
+                    <!-- Mensaje de error -->
+                    <div id="error-message" class="hidden bg-red-500 bg-opacity-20 border border-red-500 text-red-400 px-4 py-3 rounded-lg">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        <span id="error-text"></span>
+                    </div>
+
+                    <!-- Botón -->
+                    <button 
+                        type="submit" 
+                        id="submit-btn"
+                        class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition duration-300 flex items-center justify-center"
+                    >
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <!-- Links -->
+                <div class="mt-6 text-center text-sm text-gray-400">
+                    <p>¿No tienes cuenta? 
+                        <a href="register.html" class="text-blue-400 hover:text-blue-300">Regístrate aquí</a>
+                    </p>
+                    <p class="mt-2">
+                        <a href="index.html" class="text-blue-400 hover:text-blue-300">
+                            <i class="fas fa-arrow-left mr-1"></i>Volver al inicio
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formularioLogin = document.getElementById('formularioLogin');
+        const submitBtn = document.getElementById('submit-btn');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        // Redirigir si ya está autenticado
+        if (Auth.isAuthenticated()) {
+            window.location.href = 'index.html';
+        }
+
+        formularioLogin.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Validaciones
+            if (!email || !password) {
+                showError('Por favor, completa todos los campos');
+                return;
+            }
+
+            // Deshabilitar botón y mostrar loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Iniciando sesión...';
+            errorMessage.classList.add('hidden');
+
+            try {
+                const resultado = await API.login(email, password);
+                
+                if (resultado.success) {
+                    const token = resultado.data.token;
+                    const user = resultado.data.user;
+
+                    Auth.setAuth(token, user);
+                    
+                    // Redirigir después de un pequeño delay
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 500);
+                }
+            } catch (error) {
+                showError(error.message || 'Error al iniciar sesión');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión';
+            }
+        });
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
