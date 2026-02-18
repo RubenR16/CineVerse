@@ -23,7 +23,7 @@ class API {
         }
     }
 
-    // === AUTENTICACIÓN ===
+    // AUTENTICACIÓN
     static async register(username, email, password) {
         return this.request('/auth/register', {
             method: 'POST',
@@ -42,7 +42,7 @@ class API {
         return this.request('/auth/profile');
     }
 
-    // === LISTAS ===
+    // LISTAS
     static async getLists() {
         return this.request('/lists');
     }
@@ -61,7 +61,7 @@ class API {
         });
     }
 
-    // === CONTENIDO ===
+    // CONTENIDO
     static async saveContent(contentData) {
         return this.request('/content', {
             method: 'POST',
@@ -80,7 +80,7 @@ class API {
     }
 
 
-    // === CHAT ===
+    // CHAT
     static async getMessages(contentId) {
         return this.request(`/chat/${contentId}`);
     }
@@ -163,5 +163,5 @@ class TMDB {
 
 // Función de utilidad para mostrar alertas
 function showAlert(message, type = 'info') {
-    alert(message); // Por ahora simple, luego puedes mejorarlo con Tailwind
+    alert(message);
 }

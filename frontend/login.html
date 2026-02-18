@@ -5,138 +5,345 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - CineVerse</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
+    <style>
+        :root {
+            --purple-deep:   #1a0d1e;
+            --purple-dark:   #2b1530;
+            --purple-mid:    #512d5b;
+            --purple-light:  #866f8c;
+            --purple-accent: #7b00aa;
+            --purple-glow:   #c084fc;
+            --text-primary:  #f0e8f5;
+            --text-muted:    #a78fb5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--purple-deep);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(123,0,170,0.15) 0%, transparent 70%);
+            top: -200px; left: -150px;
+            animation: drift 10s ease-in-out infinite;
+        }
+        .bg-orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(81,45,91,0.18) 0%, transparent 70%);
+            bottom: -100px; right: -100px;
+            animation: drift 14s ease-in-out infinite reverse;
+        }
+        .bg-orb-3 {
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(192,132,252,0.08) 0%, transparent 70%);
+            top: 50%; right: 20%;
+            animation: drift 8s ease-in-out infinite 2s;
+        }
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50%       { transform: translate(20px, -20px); }
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 1.5rem;
+            animation: slideUp 0.6s ease both;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-logo img {
+            height: 38px;
+            margin: 0 auto 0.75rem;
+            display: block;
+        }
+        .login-logo p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .login-card {
+            background: rgba(43, 21, 48, 0.7);
+            border: 1px solid rgba(134,111,140,0.2);
+            border-radius: 20px;
+            padding: 2.2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+        .card-subtitle {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1.8rem;
+        }
+
+        .field { margin-bottom: 1.2rem; }
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 0.5rem;
+        }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--purple-light);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+        .field input {
+            width: 100%;
+            background: rgba(26,13,30,0.6);
+            border: 1px solid rgba(134,111,140,0.25);
+            border-radius: 10px;
+            padding: 0.85rem 1rem 0.85rem 2.8rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .field input:focus {
+            border-color: var(--purple-glow);
+            box-shadow: 0 0 0 3px rgba(192,132,252,0.1);
+        }
+        .field input::placeholder { color: var(--text-muted); opacity: 0.4; }
+
+        .error-box {
+            display: none;
+            background: rgba(220,38,38,0.1);
+            border: 1px solid rgba(220,38,38,0.3);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.83rem;
+            color: #f87171;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .error-box.show { display: flex; animation: shake 0.35s ease; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%       { transform: translateX(-6px); }
+            75%       { transform: translateX(6px); }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, var(--purple-accent), var(--purple-mid));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 20px rgba(123,0,170,0.3);
+            margin-top: 0.5rem;
+        }
+        .submit-btn:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(123,0,170,0.4);
+        }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(134,111,140,0.2);
+        }
+
+        .card-links {
+            text-align: center;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            line-height: 1.9;
+        }
+        .card-links a {
+            color: var(--purple-glow);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-links a:hover { color: #e879f9; text-decoration: underline; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--purple-glow); }
+    </style>
+
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
 </head>
-<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
-    <div class="container mx-auto px-4">
-        <div class="max-w-md mx-auto">
-            <!-- Logo -->
-            <div class="text-center mb-8">
-                <a href="index.html" class="text-4xl font-bold text-blue-500">
-                    <i class="fas fa-film mr-2"></i>CineVerse
-                </a>
-                <p class="text-gray-400 mt-2">Inicia sesión en tu cuenta</p>
+<body>
+
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <div class="login-wrapper">
+
+        <div class="login-logo">
+            <a href="index.html">
+                <img src="assets/text5735.svg" alt="CineVerse">
+            </a>
+            <p>Tu universo cinematográfico</p>
+        </div>
+
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Volver al inicio
+        </a>
+
+        <div class="login-card">
+            <h1 class="card-title">Bienvenido de nuevo</h1>
+            <p class="card-subtitle">Inicia sesión para continuar</p>
+
+            <div class="error-box" id="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="error-text"></span>
             </div>
 
-            <!-- Formulario -->
-            <div class="bg-gray-800 rounded-lg shadow-xl p-8">
-                <form id="formularioLogin" class="space-y-6">
-                    <!-- Email -->
-                    <div>
-                        <label for="email" class="block text-sm font-medium mb-2">
-                            <i class="fas fa-envelope mr-2"></i>Email
-                        </label>
-                        <input 
-                            type="email" 
-                            id="email" 
-                            required
-                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none transition"
-                            placeholder="tu@email.com"
-                        >
+            <form id="formularioLogin">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="email" required placeholder="tu@email.com" autocomplete="email">
                     </div>
-
-                    <!-- Contraseña -->
-                    <div>
-                        <label for="password" class="block text-sm font-medium mb-2">
-                            <i class="fas fa-lock mr-2"></i>Contraseña
-                        </label>
-                        <input 
-                            type="password" 
-                            id="password" 
-                            required
-                            class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none transition"
-                            placeholder="Tu contraseña"
-                        >
-                    </div>
-
-                    <!-- Mensaje de error -->
-                    <div id="error-message" class="hidden bg-red-500 bg-opacity-20 border border-red-500 text-red-400 px-4 py-3 rounded-lg">
-                        <i class="fas fa-exclamation-circle mr-2"></i>
-                        <span id="error-text"></span>
-                    </div>
-
-                    <!-- Botón -->
-                    <button 
-                        type="submit" 
-                        id="submit-btn"
-                        class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition duration-300 flex items-center justify-center"
-                    >
-                        <i class="fas fa-sign-in-alt mr-2"></i>
-                        Iniciar Sesión
-                    </button>
-                </form>
-
-                <!-- Links -->
-                <div class="mt-6 text-center text-sm text-gray-400">
-                    <p>¿No tienes cuenta? 
-                        <a href="register.html" class="text-blue-400 hover:text-blue-300">Regístrate aquí</a>
-                    </p>
-                    <p class="mt-2">
-                        <a href="index.html" class="text-blue-400 hover:text-blue-300">
-                            <i class="fas fa-arrow-left mr-1"></i>Volver al inicio
-                        </a>
-                    </p>
                 </div>
+
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" required placeholder="Tu contraseña" autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="divider">o</div>
+
+            <div class="card-links">
+                <p>¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
             </div>
         </div>
     </div>
 
     <script>
-        const formularioLogin = document.getElementById('formularioLogin');
-        const submitBtn = document.getElementById('submit-btn');
-        const errorMessage = document.getElementById('error-message');
-        const errorText = document.getElementById('error-text');
+        const formularioLogin = document.getElementById('formularioLogin')
+        const submitBtn       = document.getElementById('submit-btn')
+        const errorMessage    = document.getElementById('error-message')
+        const errorText       = document.getElementById('error-text')
 
-        // Redirigir si ya está autenticado
         if (Auth.isAuthenticated()) {
-            window.location.href = 'index.html';
+            window.location.href = 'index.html'
         }
 
         formularioLogin.addEventListener('submit', async function(event) {
-            event.preventDefault();
-            
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+            event.preventDefault()
 
-            // Validaciones
+            const email    = document.getElementById('email').value
+            const password = document.getElementById('password').value
+
             if (!email || !password) {
-                showError('Por favor, completa todos los campos');
-                return;
+                showError('Por favor, completa todos los campos')
+                return
             }
 
-            // Deshabilitar botón y mostrar loading
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Iniciando sesión...';
-            errorMessage.classList.add('hidden');
+            submitBtn.disabled = true
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Iniciando sesión...'
+            errorMessage.classList.remove('show')
 
             try {
-                const resultado = await API.login(email, password);
-                
-                if (resultado.success) {
-                    const token = resultado.data.token;
-                    const user = resultado.data.user;
+                const resultado = await API.login(email, password)
 
-                    Auth.setAuth(token, user);
-                    
-                    // Redirigir después de un pequeño delay
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 500);
+                if (resultado.success) {
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> ¡Bienvenido!'
+                    submitBtn.style.background = 'linear-gradient(135deg, #166534, #15803d)'
+                    Auth.setAuth(resultado.data.token, resultado.data.user)
+                    setTimeout(() => { window.location.href = 'index.html' }, 600)
                 }
             } catch (error) {
-                showError(error.message || 'Error al iniciar sesión');
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Iniciar Sesión';
+                showError(error.message || 'Error al iniciar sesión')
+                submitBtn.disabled = false
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar sesión'
             }
-        });
+        })
 
         function showError(message) {
-            errorText.textContent = message;
-            errorMessage.classList.remove('hidden');
+            errorText.textContent = message
+            errorMessage.classList.add('show')
         }
     </script>
 </body>

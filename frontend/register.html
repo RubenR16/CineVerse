@@ -1,84 +1,487 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Registro - CineVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --purple-deep:   #1a0d1e;
+            --purple-dark:   #2b1530;
+            --purple-mid:    #512d5b;
+            --purple-light:  #866f8c;
+            --purple-accent: #7b00aa;
+            --purple-glow:   #c084fc;
+            --text-primary:  #f0e8f5;
+            --text-muted:    #a78fb5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--purple-deep);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(123,0,170,0.15) 0%, transparent 70%);
+            top: -200px; right: -150px;
+            animation: drift 10s ease-in-out infinite;
+        }
+        .bg-orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(81,45,91,0.18) 0%, transparent 70%);
+            bottom: -100px; left: -100px;
+            animation: drift 14s ease-in-out infinite reverse;
+        }
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50%       { transform: translate(20px, -20px); }
+        }
+
+        .register-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 1.5rem;
+            animation: slideUp 0.6s ease both;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .register-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .register-logo img {
+            height: 38px;
+            margin: 0 auto 0.75rem;
+            display: block;
+        }
+        .register-logo p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .register-card {
+            background: rgba(43, 21, 48, 0.7);
+            border: 1px solid rgba(134,111,140,0.2);
+            border-radius: 20px;
+            padding: 2.2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+        .card-subtitle {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1.8rem;
+        }
+
+        .field { margin-bottom: 1.1rem; }
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 0.45rem;
+        }
+        .input-wrapper { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--purple-light);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+        .field input {
+            width: 100%;
+            background: rgba(26,13,30,0.6);
+            border: 1px solid rgba(134,111,140,0.25);
+            border-radius: 10px;
+            padding: 0.85rem 1rem 0.85rem 2.8rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .field input:focus {
+            border-color: var(--purple-glow);
+            box-shadow: 0 0 0 3px rgba(192,132,252,0.1);
+        }
+        .field input::placeholder { color: var(--text-muted); opacity: 0.4; }
+        .field input.input-error { border-color: rgba(220,38,38,0.5); }
+        .field input.input-ok    { border-color: rgba(74,222,128,0.4); }
+
+        /* Indicador de fortaleza de contraseña */
+        .password-strength {
+            display: flex;
+            gap: 4px;
+            margin-top: 0.5rem;
+        }
+        .strength-bar {
+            flex: 1;
+            height: 3px;
+            border-radius: 999px;
+            background: rgba(134,111,140,0.2);
+            transition: background 0.3s;
+        }
+        .strength-bar.active-weak   { background: #ef4444; }
+        .strength-bar.active-medium { background: #f59e0b; }
+        .strength-bar.active-strong { background: #4ade80; }
+
+        .strength-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            min-height: 1rem;
+        }
+
+        /* Error box */
+        .error-box {
+            display: none;
+            background: rgba(220,38,38,0.1);
+            border: 1px solid rgba(220,38,38,0.3);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.83rem;
+            color: #f87171;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .error-box.show { display: flex; animation: shake 0.35s ease; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%       { transform: translateX(-6px); }
+            75%       { transform: translateX(6px); }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, var(--purple-accent), var(--purple-mid));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 20px rgba(123,0,170,0.3);
+            margin-top: 0.75rem;
+        }
+        .submit-btn:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(123,0,170,0.4);
+        }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(134,111,140,0.2);
+        }
+
+        .card-links {
+            text-align: center;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+        .card-links a {
+            color: var(--purple-glow);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .card-links a:hover { color: #e879f9; text-decoration: underline; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--purple-glow); }
+    </style>
+
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/api.js"></script>
 </head>
 <body>
 
-    <form  id="formularioRegister" action="" method="post">
-        <div>
-            <label for="username">Usuario</label>
-            <input type="text" name="username" id="username">
-        </div>
-        <div>
-            <label for="email">Email</label>
-            <input type="text" name="email" id="email">
-        </div>
-        <div>
-            <label for="password">Contraseña</label>
-            <input type="password" name="password" id="password">
-        </div>
-        <div>
-            <label for="repeatPassword">Confirma tu contraseña</label>
-            <input type="password" name="repeatPassword" id="repeatPassword">
-        </div>
-        <div>
-            <button type="submit">Registrar</button>
-        </div>
-    </form>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
 
+    <div class="register-wrapper">
+
+        <!-- Logo -->
+        <div class="register-logo">
+            <a href="index.html">
+                <img src="assets/text5735.svg" alt="CineVerse">
+            </a>
+            <p>Tu universo cinematográfico</p>
+        </div>
+
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Volver al inicio
+        </a>
+
+        <!-- Card -->
+        <div class="register-card">
+            <h1 class="card-title">Crear cuenta</h1>
+            <p class="card-subtitle">Únete y empieza a explorar</p>
+
+            <!-- Error -->
+            <div class="error-box" id="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="error-text"></span>
+            </div>
+
+            <!-- Formulario -->
+            <form id="formularioRegister">
+
+                <div class="field">
+                    <label for="username">Usuario</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user input-icon"></i>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Tu nombre de usuario"
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="tu@email.com"
+                            autocomplete="email"
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Mínimo 6 caracteres"
+                            autocomplete="new-password"
+                        >
+                    </div>
+                    <!-- Indicador de fortaleza -->
+                    <div class="password-strength">
+                        <div class="strength-bar" id="bar1"></div>
+                        <div class="strength-bar" id="bar2"></div>
+                        <div class="strength-bar" id="bar3"></div>
+                    </div>
+                    <p class="strength-label" id="strength-label"></p>
+                </div>
+
+                <div class="field">
+                    <label for="repeatPassword">Confirmar contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input
+                            type="password"
+                            id="repeatPassword"
+                            name="repeatPassword"
+                            placeholder="Repite tu contraseña"
+                            autocomplete="new-password"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Crear cuenta
+                </button>
+            </form>
+
+            <div class="divider">o</div>
+
+            <div class="card-links">
+                <p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+            </div>
+        </div>
+    </div>
 
     <script>
         const formularioRegister = document.getElementById('formularioRegister')
+        const submitBtn          = document.getElementById('submit-btn')
+        const errorMessage       = document.getElementById('error-message')
+        const errorText          = document.getElementById('error-text')
+        const passwordInput      = document.getElementById('password')
+        const repeatInput        = document.getElementById('repeatPassword')
 
+        // ── Indicador de fortaleza ──
+        passwordInput.addEventListener('input', function() {
+            const val = this.value
+            const bar1 = document.getElementById('bar1')
+            const bar2 = document.getElementById('bar2')
+            const bar3 = document.getElementById('bar3')
+            const label = document.getElementById('strength-label')
+
+            bar1.className = 'strength-bar'
+            bar2.className = 'strength-bar'
+            bar3.className = 'strength-bar'
+
+            if (val.length === 0) {
+                label.textContent = ''
+                return
+            }
+
+            const hasUpper   = /[A-Z]/.test(val)
+            const hasNumber  = /[0-9]/.test(val)
+            const hasSpecial = /[^A-Za-z0-9]/.test(val)
+            const score = (val.length >= 6 ? 1 : 0) + (hasUpper || hasNumber ? 1 : 0) + (hasSpecial ? 1 : 0)
+
+            if (score === 1) {
+                bar1.classList.add('active-weak')
+                label.textContent = 'Contraseña débil'
+                label.style.color = '#ef4444'
+            } else if (score === 2) {
+                bar1.classList.add('active-medium')
+                bar2.classList.add('active-medium')
+                label.textContent = 'Contraseña media'
+                label.style.color = '#f59e0b'
+            } else {
+                bar1.classList.add('active-strong')
+                bar2.classList.add('active-strong')
+                bar3.classList.add('active-strong')
+                label.textContent = 'Contraseña fuerte'
+                label.style.color = '#4ade80'
+            }
+        })
+
+        // ── Validación confirm password en tiempo real ──
+        repeatInput.addEventListener('input', function() {
+            if (this.value && this.value !== passwordInput.value) {
+                this.classList.add('input-error')
+                this.classList.remove('input-ok')
+            } else if (this.value) {
+                this.classList.remove('input-error')
+                this.classList.add('input-ok')
+            } else {
+                this.classList.remove('input-error', 'input-ok')
+            }
+        })
+
+        // ── Submit ──
         formularioRegister.addEventListener('submit', async function(event) {
             event.preventDefault()
 
-            const username = document.getElementById('username').value
-            const email = document.getElementById('email').value
-            const password = document.getElementById('password').value
-            const repeatPassword = document.getElementById('repeatPassword').value
-            
-            try{
+            const username       = document.getElementById('username').value
+            const email          = document.getElementById('email').value
+            const password       = passwordInput.value
+            const repeatPassword = repeatInput.value
 
-                if (!username || !email || !password) {
-                    alert('Por favor, complete todos los campos')
-                    return
-                }
+            if (!username || !email || !password || !repeatPassword) {
+                showError('Por favor, completa todos los campos')
+                return
+            }
 
-                if (password.length < 6) {
-                    alert('La contraseña debe tener al menos 6 caracteres')
-                    return
-                }
+            if (password.length < 6) {
+                showError('La contraseña debe tener al menos 6 caracteres')
+                return
+            }
 
-                if (password !== repeatPassword) {
-                    alert('La contraseña no coincide')
-                    return
-                }
+            if (password !== repeatPassword) {
+                showError('Las contraseñas no coinciden')
+                return
+            }
 
-                
+            submitBtn.disabled = true
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando cuenta...'
+            errorMessage.classList.remove('show')
 
+            try {
                 const resultado = await API.register(username, email, password)
 
-                const token = resultado.data.token
-                const user = resultado.data.user
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> ¡Cuenta creada!'
+                submitBtn.style.background = 'linear-gradient(135deg, #166534, #15803d)'
 
-                Auth.setAuth(token, user)
-                console.log('¡Evento capturado!')
-                window.location.href = 'index.html';
+                Auth.setAuth(resultado.data.token, resultado.data.user)
 
+                setTimeout(() => { window.location.href = 'index.html' }, 700)
 
             } catch (error) {
-                alert(error.message || 'Error al iniciar sesión')
+                showError(error.message || 'Error al crear la cuenta')
+                submitBtn.disabled = false
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Crear cuenta'
             }
-            
-            
         })
+
+        function showError(message) {
+            errorText.textContent = message
+            errorMessage.classList.add('show')
+        }
     </script>
 </body>
 </html>

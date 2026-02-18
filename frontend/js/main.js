@@ -54,48 +54,53 @@ async function mostrarCategoria(tipo) {
     let data
     let tipoTMDB = 'movie'
 
+    // Marcar link activo
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'))
+    const navLink = document.getElementById(`nav-${tipo}`)
+    if (navLink) navLink.classList.add('active')
+
     switch (tipo) {
-        case 'movies' :
+        case 'movies':
             data = await TMDB.getPopularMovies()
             tipoTMDB = 'movie'
+            document.getElementById('results-title').textContent = 'Películas Populares'
             break
-        case 'series' :
+        case 'series':
             data = await TMDB.getPopularSeries()
             tipoTMDB = 'tv'
+            document.getElementById('results-title').textContent = 'Series Populares'
             break
-        case 'anime' :
+        case 'anime':
             data = await TMDB.getPopularAnime()
             tipoTMDB = 'tv'
-            break 
+            document.getElementById('results-title').textContent = 'Anime Popular'
+            break
     }
+
     displayMovies(data.results, tipoTMDB)
-    document.getElementById('results-title').textContent = tipo
 }
 
 // Actualizar navbar según estado de autenticación
 function updateNavbar() {
-    const user = Auth.getUser();
-    const authButtons = document.getElementById('auth-buttons');
-    const userMenu = document.getElementById('user-menu');
+    const user = Auth.getUser()
+    const authButtons = document.getElementById('auth-buttons')
+    const userMenu = document.getElementById('user-menu')
 
     if (!authButtons || !userMenu) return
 
     if (user) {
-        // Usuario logueado
-        authButtons.classList.add('hidden');
-        userMenu.classList.remove('hidden');
-        document.getElementById('username-display').textContent = user.username;
-        
-        // Event listener para logout
+        authButtons.style.display = 'none'
+        userMenu.style.display    = 'flex'
+        document.getElementById('username-display').textContent = user.username
+
         document.getElementById('logout-btn').addEventListener('click', () => {
             if (confirm('¿Seguro que quieres cerrar sesión?')) {
-                Auth.logout();
+                Auth.logout()
             }
-        });
+        })
     } else {
-        // Usuario no logueado
-        authButtons.classList.remove('hidden');
-        userMenu.classList.add('hidden');
+        authButtons.style.display = 'flex'
+        userMenu.style.display    = 'none'
     }
 }
 
@@ -115,29 +120,49 @@ async function loadPopularMovies() {
 // Mostrar películas en el DOM
 function displayMovies(movies, tipo = 'movie') {
     const container = document.getElementById('results-container');
-    
-    container.innerHTML = movies.map(movie => {
-        const posterUrl = TMDB.getImageUrl(movie.poster_path);
-        const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A';
-        const titulo = movie.title || movie.name
-        const fecha = movie.release_date || movie.first_air_date
-        
+
+    if (!movies || movies.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-film"></i>
+                <p>No se encontraron resultados</p>
+            </div>
+        `
+        return
+    }
+
+    // Actualizar contador
+    const count = document.getElementById('results-count')
+    if (count) count.textContent = `${movies.length} resultados`
+
+    container.innerHTML = movies.map((movie, index) => {
+        const posterUrl = TMDB.getImageUrl(movie.poster_path)
+        const rating    = movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'
+        const titulo    = movie.title || movie.name
+        const fecha     = movie.release_date || movie.first_air_date
+        const year      = fecha ? new Date(fecha).getFullYear() : 'N/A'
+
         return `
-            <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer"
+            <div class="movie-card" style="animation-delay: ${index * 0.04}s"
                  onclick="goToDetail(${movie.id}, '${tipo}')">
-                <div class="relative">
-                    <img src="${posterUrl}" alt="${titulo}" class="w-full h-96 object-cover">
-                    <div class="absolute top-2 right-2 bg-yellow-500 text-black px-2 py-1 rounded-lg font-bold">
+                <div class="card-poster">
+                    <img src="${posterUrl}" alt="${titulo}" loading="lazy">
+                    <div class="card-rating">
                         <i class="fas fa-star"></i> ${rating}
                     </div>
+                    <div class="card-overlay">
+                        <button class="overlay-btn">
+                            <i class="fas fa-play"></i> Ver detalles
+                        </button>
+                    </div>
                 </div>
-                <div class="p-4">
-                    <h3 class="font-bold text-lg mb-2 truncate">${titulo}</h3>
-                    <p class="text-gray-400 text-sm">${new Date(fecha).getFullYear() || 'N/A'}</p>
+                <div class="card-info">
+                    <p class="card-title">${titulo}</p>
+                    <p class="card-year">${year}</p>
                 </div>
             </div>
-        `;
-    }).join('');
+        `
+    }).join('')
 }
 
 // Ir a página de detalles

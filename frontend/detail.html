@@ -1,204 +1,816 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalles</title>
-    <!-- Scripts -->
+    <title>Detalles - CineVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --purple-deep:   #1a0d1e;
+            --purple-dark:   #2b1530;
+            --purple-mid:    #512d5b;
+            --purple-light:  #866f8c;
+            --purple-accent: #7b00aa;
+            --purple-glow:   #c084fc;
+            --text-primary:  #f0e8f5;
+            --text-muted:    #a78fb5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--purple-deep);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 50;
+            background: rgba(26, 13, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(134, 111, 140, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo img { height: 36px; }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover { color: var(--purple-glow); }
+
+        .nav-btn {
+            padding: 0.45rem 1.1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .nav-btn-ghost {
+            background: transparent;
+            color: var(--purple-glow);
+            border: 1px solid rgba(192, 132, 252, 0.4);
+        }
+        .nav-btn-ghost:hover { background: rgba(192,132,252,0.1); }
+        .nav-btn-solid {
+            background: var(--purple-mid);
+            color: #fff;
+        }
+        .nav-btn-solid:hover { background: var(--purple-accent); }
+        .nav-btn-danger {
+            background: rgba(220,38,38,0.15);
+            color: #f87171;
+            border: 1px solid rgba(220,38,38,0.3);
+        }
+        .nav-btn-danger:hover { background: rgba(220,38,38,0.3); }
+
+        /* BACKDROP HERO */
+        .hero-backdrop {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            margin-top: 64px;
+            overflow: hidden;
+        }
+        .hero-backdrop img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.35) saturate(0.7);
+        }
+        .hero-backdrop::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                transparent 30%,
+                var(--purple-deep) 100%
+            );
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+            position: relative;
+            z-index: 1;
+            margin-top: -220px;
+        }
+
+        /* CARD LAYOUT */
+        .detail-card {
+            display: flex;
+            gap: 2.5rem;
+            align-items: flex-start;
+        }
+
+        /* POSTER */
+        .poster-wrapper {
+            flex-shrink: 0;
+            width: 240px;
+        }
+        .poster-wrapper img {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(134,111,140,0.2);
+            display: block;
+        }
+        .poster-placeholder {
+            width: 100%;
+            height: 360px;
+            background: var(--purple-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--purple-light);
+            font-size: 3rem;
+        }
+
+        /* INFO PANEL */
+        .info-panel {
+            flex: 1;
+            padding-top: 1rem;
+        }
+
+        .content-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.6rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+        .badge-year  { background: rgba(134,111,140,0.25); color: var(--text-muted); }
+        .badge-dur   { background: rgba(134,111,140,0.25); color: var(--text-muted); }
+        .badge-genre {
+            background: rgba(123,0,170,0.2);
+            color: var(--purple-glow);
+            border: 1px solid rgba(192,132,252,0.2);
+        }
+
+        .rating-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(234,179,8,0.15);
+            border: 1px solid rgba(234,179,8,0.3);
+            color: #fde047;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .synopsis {
+            color: var(--text-muted);
+            line-height: 1.75;
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+            max-width: 620px;
+        }
+
+        /* LIST BUTTONS  */
+        .list-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--purple-light);
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+        }
+
+        .list-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .list-btn {
+            padding: 0.5rem 1.1rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid rgba(134,111,140,0.4);
+            background: rgba(81,45,91,0.3);
+            color: var(--text-muted);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .list-btn:hover {
+            background: var(--purple-mid);
+            color: #fff;
+            border-color: var(--purple-mid);
+        }
+
+        /* CAST TABLE  */
+        .section-block {
+            margin-top: 3rem;
+        }
+
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .section-heading::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(134,111,140,0.4), transparent);
+        }
+
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 1rem;
+        }
+
+        .cast-card {
+            background: var(--purple-dark);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(134,111,140,0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cast-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+        .cast-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+        .cast-card .cast-info {
+            padding: 0.6rem 0.75rem;
+        }
+        .cast-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cast-char {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        /* CHAT */
+        .chat-container {
+            background: var(--purple-dark);
+            border: 1px solid rgba(134,111,140,0.2);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(134,111,140,0.15);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .messages-list {
+            padding: 1.2rem 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .messages-list::-webkit-scrollbar { width: 4px; }
+        .messages-list::-webkit-scrollbar-track { background: transparent; }
+        .messages-list::-webkit-scrollbar-thumb {
+            background: rgba(134,111,140,0.4);
+            border-radius: 999px;
+        }
+
+        .message-bubble {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            animation: fadeUp 0.3s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--purple-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .msg-body { flex: 1; }
+
+        .msg-username {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--purple-glow);
+            margin-bottom: 0.25rem;
+        }
+
+        .msg-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            background: rgba(81,45,91,0.2);
+            padding: 0.5rem 0.85rem;
+            border-radius: 0 10px 10px 10px;
+            display: inline-block;
+            max-width: 100%;
+        }
+
+        .no-messages {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            padding: 2rem;
+            opacity: 0.6;
+        }
+
+        /* CHAT INPUT  */
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(134,111,140,0.15);
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(26,13,30,0.6);
+            border: 1px solid rgba(134,111,140,0.3);
+            border-radius: 999px;
+            padding: 0.65rem 1.2rem;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .chat-input:focus { border-color: var(--purple-glow); }
+        .chat-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+
+        .send-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--purple-accent);
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+        .send-btn:hover { background: var(--purple-mid); transform: scale(1.05); }
+
+        .login-prompt {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(134,111,140,0.15);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .login-prompt a {
+            color: var(--purple-glow);
+            text-decoration: none;
+        }
+        .login-prompt a:hover { text-decoration: underline; }
+
+        /* LOADING */
+        .skeleton {
+            background: linear-gradient(90deg, var(--purple-dark) 25%, rgba(81,45,91,0.3) 50%, var(--purple-dark) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* DIVIDER LINE */
+        hr.divider {
+            border: none;
+            border-top: 1px solid rgba(134,111,140,0.15);
+            margin: 2rem 0;
+        }
+    </style>
+
     <script src="js/config.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/api.js" defer></script>
-
 </head>
 <body>
 
-    <section>
-        <h1>Titulo:</h1> 
-        <h1 id="titulo"></h1>
-    </section>
-    <section id="imagen"></section>
-    <section>
-        <h1>Rating :</h1><p id="rating"></p>
-        <p id="FechaEstreno"></p>
-        <p id="Duración"></p>
-        <p id="génerosArray"></p>
-    </section>
-        <!-- Botones de listas (solo para usuarios logueados) -->
-    <section id="botones-listas">
-        <!-- Se cargarán dinámicamente -->
-    </section>
-    <section>
-        <table>
-            <tbody>
-            </tbody>
-        </table>
-    </section>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <img src="assets/text5735.svg" alt="CineVerse">
+        </a>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div class="nav-links" style="display:flex; align-items:center;">
+                <a href="index.html">Inicio</a>
+            </div>
 
-    <section id="sinopsis"> <p>Mins</p></section>
+            <!-- No autenticado -->
+            <div id="auth-buttons" style="display:flex; gap:0.5rem;">
+                <a href="login.html">
+                    <button class="nav-btn nav-btn-ghost">Iniciar sesión</button>
+                </a>
+                <a href="register.html">
+                    <button class="nav-btn nav-btn-solid">Registrarse</button>
+                </a>
+            </div>
 
-    <section id="chat">
-        <h2>Comentarios</h2>
-    
-        <!-- Lista de mensajes -->
-        <div id="mensajes"></div>
-    
-        <!-- Formulario (solo logueados) -->
-        <div id="formulario-chat"></div>
-    </section>
-    
+            <!-- Autenticado -->
+            <div id="user-menu" style="display:none; align-items:center; gap:0.75rem;">
+                <span style="font-size:0.85rem; color:var(--text-muted)">
+                    Hola, <span id="username-display" style="color:var(--purple-glow); font-weight:500;"></span>
+                </span>
+                <a href="profile.html">
+                    <button class="nav-btn nav-btn-ghost">
+                        <i class="fas fa-user"></i> Perfil
+                    </button>
+                </a>
+                <button id="logout-btn" class="nav-btn nav-btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO BACKDROP  -->
+    <div class="hero-backdrop">
+        <img id="backdrop-img" src="" alt="">
+    </div>
+
+    <!--  MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- Card principal -->
+        <div class="detail-card">
+
+            <!-- Poster -->
+            <div class="poster-wrapper">
+                <div id="poster-container">
+                    <div class="poster-placeholder skeleton" style="height:360px;"></div>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="info-panel">
+                <h1 class="content-title" id="titulo">Cargando...</h1>
+
+                <div class="meta-row">
+                    <span class="rating-badge">
+                        <i class="fas fa-star"></i>
+                        <span id="rating">—</span>
+                    </span>
+                    <span class="badge badge-year" id="FechaEstreno">—</span>
+                    <span class="badge badge-dur" id="Duración">—</span>
+                </div>
+
+                <div id="generos-container" class="meta-row" style="margin-bottom:1.2rem;"></div>
+
+                <p class="synopsis" id="sinopsis">—</p>
+
+                <!-- Botones de lista -->
+                <div id="listas-section" style="display:none;">
+                    <p class="list-section-title"><i class="fas fa-bookmark"></i> Añadir a lista</p>
+                    <div class="list-buttons" id="botones-listas"></div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Reparto -->
+        <div class="section-block">
+            <h2 class="section-heading"><i class="fas fa-users" style="color:var(--purple-glow);font-size:1rem;"></i> Reparto</h2>
+            <div class="cast-grid" id="cast-grid"></div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Chat -->
+        <div class="section-block">
+            <h2 class="section-heading"><i class="fas fa-comments" style="color:var(--purple-glow);font-size:1rem;"></i> Comentarios</h2>
+            <div class="chat-container">
+                <div class="chat-header">
+                    <i class="fas fa-circle" style="font-size:0.5rem; color:#4ade80;"></i>
+                    Conversación sobre esta obra
+                </div>
+                <div class="messages-list" id="mensajes">
+                    <p class="no-messages">Sé el primero en comentar...</p>
+                </div>
+                <div id="formulario-chat"></div>
+            </div>
+        </div>
+
+    </div>
 
     <script>
+    document.addEventListener('DOMContentLoaded', function() {
 
-         document.addEventListener('DOMContentLoaded', function() {
+        let contentId = null
+        const params = new URLSearchParams(window.location.search)
+        const tmdbId = params.get('id')
+        const type   = params.get('type')
 
-            let contentId = null
+        // Navbar
+        const user        = Auth.getUser()
+        const authButtons = document.getElementById('auth-buttons')
+        const userMenu    = document.getElementById('user-menu')
 
+        if (user) {
+            authButtons.style.display = 'none'
+            userMenu.style.display    = 'flex'
+            document.getElementById('username-display').textContent = user.username
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                if (confirm('¿Cerrar sesión?')) Auth.logout()
+            })
+        }
 
+        //Añadir a lista
+        async function añadirALista(listId, cId) {
+            try {
+                await API.addToList(listId, cId)
+                showToast('¡Añadido correctamente! ✓')
+            } catch (e) {
+                showToast(e.message, true)
+            }
+        }
 
-            const params = new URLSearchParams(window.location.search)
-            const tmdbId = params.get('id')    // "550"
-            const type = params.get('type')    // "movie"
+        // Toast
+        function showToast(msg, isError = false) {
+            const t = document.createElement('div')
+            t.textContent = msg
+            Object.assign(t.style, {
+                position: 'fixed', bottom: '2rem', right: '2rem', zIndex: '9999',
+                background: isError ? '#7f1d1d' : '#1e1b4b',
+                border: `1px solid ${isError ? '#ef4444' : 'var(--purple-glow)'}`,
+                color: '#fff', padding: '0.75rem 1.25rem',
+                borderRadius: '10px', fontSize: '0.85rem',
+                boxShadow: '0 8px 30px rgba(0,0,0,0.4)',
+                animation: 'fadeUp 0.3s ease'
+            })
+            document.body.appendChild(t)
+            setTimeout(() => t.remove(), 2800)
+        }
 
-            async function cargarBotonesListas(data) {
+        // Chat
+        async function cargarMensajes() {
+            if (!contentId) return
+            const resultado = await API.getMessages(contentId)
+            const mensajes  = resultado.data
+            const contenedor = document.getElementById('mensajes')
 
-                const contenidoGuardado = await API.saveContent({
-                    tmdb_id: data.id,
-                    type: type,           // 'movie' (viene de la URL)
-                    title: data.title,
-                    synopsis: data.overview,
-                    year: new Date(data.release_date).getFullYear(),
-                    poster_url: TMDB.getImageUrl(data.poster_path),
-                    rating: data.vote_average
+            if (!mensajes.length) {
+                contenedor.innerHTML = '<p class="no-messages">Sé el primero en comentar...</p>'
+                return
+            }
+
+            contenedor.innerHTML = ''
+            mensajes.forEach(m => {
+                const inicial = m.username ? m.username[0].toUpperCase() : '?'
+                const elem = document.createElement('div')
+                elem.className = 'message-bubble'
+                elem.innerHTML = `
+                    <div class="msg-avatar">${inicial}</div>
+                    <div class="msg-body">
+                        <div class="msg-username">${m.username}</div>
+                        <span class="msg-text">${m.message}</span>
+                    </div>
+                `
+                contenedor.appendChild(elem)
+            })
+            contenedor.scrollTop = contenedor.scrollHeight
+        }
+
+        async function enviarMensaje() {
+            const input   = document.getElementById('input-mensaje')
+            const mensaje = input.value.trim()
+            if (!mensaje) return
+            try {
+                await API.sendMessage(contentId, mensaje)
+                input.value = ''
+                cargarMensajes()
+            } catch (e) {
+                showToast(e.message, true)
+            }
+        }
+        window.enviarMensaje = enviarMensaje
+
+        function mostrarFormularioChat() {
+            const f = document.getElementById('formulario-chat')
+            f.innerHTML = `
+                <div class="chat-input-area">
+                    <input
+                        type="text"
+                        id="input-mensaje"
+                        class="chat-input"
+                        placeholder="Escribe un comentario..."
+                        onkeydown="if(event.key==='Enter') enviarMensaje()"
+                    >
+                    <button class="send-btn" onclick="enviarMensaje()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            `
+        }
+
+        function mostrarLoginPrompt() {
+            const f = document.getElementById('formulario-chat')
+            f.innerHTML = `
+                <div class="login-prompt">
+                    <a href="login.html">Inicia sesión</a> para dejar un comentario.
+                </div>
+            `
+        }
+
+        //  Carga principal 
+        async function cargarDetalles() {
+            let data
+            if (type === 'tv') {
+                data = await TMDB.getSeriesDetails(tmdbId)
+            } else {
+                data = await TMDB.getMovieDetails(tmdbId)
+            }
+
+            // Backdrop
+            if (data.backdrop_path) {
+                document.getElementById('backdrop-img').src =
+                    TMDB.getImageUrl(data.backdrop_path, 'w1280')
+            }
+
+            // Poster
+            const posterContainer = document.getElementById('poster-container')
+            const img = document.createElement('img')
+            img.src = TMDB.getImageUrl(data.poster_path)
+            img.alt = data.title || data.name
+            posterContainer.innerHTML = ''
+            posterContainer.appendChild(img)
+
+            // Título y meta
+            const titulo  = data.title || data.name
+            const fecha   = new Date(data.release_date || data.first_air_date).getFullYear()
+            const duracion = data.runtime
+                ? data.runtime + ' min'
+                : data.episode_run_time?.[0]
+                    ? data.episode_run_time[0] + ' min/ep'
+                    : 'N/A'
+
+            document.getElementById('titulo').textContent    = titulo
+            document.getElementById('rating').textContent    = data.vote_average?.toFixed(1) || 'N/A'
+            document.getElementById('FechaEstreno').textContent = fecha
+            document.getElementById('Duración').textContent  = duracion
+            document.getElementById('sinopsis').textContent  = data.overview || 'Sin sinopsis disponible.'
+            document.title = `${titulo} - CineVerse`
+
+            // Géneros
+            const generosContainer = document.getElementById('generos-container')
+            if (data.genres) {
+                data.genres.forEach(g => {
+                    const span = document.createElement('span')
+                    span.className = 'badge badge-genre'
+                    span.textContent = g.name
+                    generosContainer.appendChild(span)
                 })
+            }
 
+            // Reparto
+            const castGrid = document.getElementById('cast-grid')
+            const actores  = (data.credits?.cast || []).slice(0, 8)
+            actores.forEach(actor => {
+                const card = document.createElement('div')
+                card.className = 'cast-card'
+                card.innerHTML = `
+                    <img src="${TMDB.getImageUrl(actor.profile_path, 'w185')}" alt="${actor.name}">
+                    <div class="cast-info">
+                        <div class="cast-name">${actor.name}</div>
+                        <div class="cast-char">${actor.character}</div>
+                    </div>
+                `
+                castGrid.appendChild(card)
+            })
+
+            // Guardar en BD y cargar chat
+            try {
+                const tipoBD = type === 'tv' ? 'series' : type
+                const contenidoGuardado = await API.saveContent({
+                    tmdb_id:    data.id,
+                    type:       tipoBD,
+                    title:      titulo,
+                    synopsis:   data.overview,
+                    year:       fecha,
+                    poster_url: TMDB.getImageUrl(data.poster_path),
+                    rating:     data.vote_average
+                })
                 contentId = contenidoGuardado.data.id
+                await cargarMensajes()
+            } catch (e) {
+                console.error('Error al guardar contenido:', e)
+            }
 
+            // Listas (solo logueados)
+            if (Auth.isAuthenticated()) {
+                const listasSection = document.getElementById('listas-section')
+                listasSection.style.display = 'block'
                 const resultado = await API.getLists()
-                const listas = resultado.data
-
+                const listas    = resultado.data
                 const contenedor = document.getElementById('botones-listas')
                 listas.forEach(lista => {
                     const btn = document.createElement('button')
-                    btn.textContent = `+ ${lista.name}`
-                    btn.onclick = () => añadirALista(lista.id, contentId)
+                    btn.className = 'list-btn'
+                    btn.innerHTML = `<i class="fas fa-plus"></i> ${lista.name}`
+                    btn.onclick   = () => añadirALista(lista.id, contentId)
                     contenedor.appendChild(btn)
                 })
-
+                mostrarFormularioChat()
+            } else {
+                mostrarLoginPrompt()
             }
+        }
 
-            async function añadirALista(listId, contentId) {
-                try {
-                    await API.addToList(listId, contentId)
-                    alert('¡Añadido correctamente!')
-                } catch (error) {
-                    alert(error.message)
-                }
-            }
-
-            async function cargarMensajes() {
-                const resultado = await API.getMessages(contentId)
-                const mensajes = resultado.data
-
-                const contenedor = document.getElementById('mensajes')
-                contenedor.innerHTML = ''
-
-                mensajes.forEach(mensaje => {
-                    const elem = document.createElement('div')
-                    elem.innerHTML = `
-                        <p><strong>${mensaje.username}</strong></p>
-                        <p>${mensaje.message}</p>
-                    `
-                    contenedor.appendChild(elem)
-                })
-            }
-
-            async function enviarMensaje() {
-                const mensaje = document.getElementById('input-mensaje').value
-                if (!mensaje.trim()) return
-
-                try {
-                    await API.sendMessage(contentId, mensaje)
-                    document.getElementById('input-mensaje').value = ''
-                    cargarMensajes()  // ← Recargar mensajes
-                } catch (error) {
-                    alert(error.message)
-                }
-            }
-            window.enviarMensaje = enviarMensaje
-
-            function mostrarFormularioChat() {
-                const formulario = document.getElementById('formulario-chat')
-                formulario.innerHTML = `
-                    <input type="text" id="input-mensaje" placeholder="Escribe un comentario...">
-                    <button onclick="enviarMensaje()">Enviar</button>
-                `
-            }
-
-
-            async function cargarDetalles() {
-                let data
-
-                if (type === 'tv') {
-                    data = await TMDB.getSeriesDetails(tmdbId)  // ← Series
-                } else {
-                    data = await TMDB.getMovieDetails(tmdbId)   // ← Películas
-                }
-
-                console.log(data)
-                document.getElementById('sinopsis').textContent = data.overview
-                document.getElementById('titulo').textContent = data.title
-                document.getElementById('rating').textContent = data.vote_average.toFixed(1)
-
-                const generos = data.genres.map(g => g.name).join(', ')
-                
-                document.getElementById('génerosArray').textContent = generos
-
-                const fecha = new Date(data.release_date || data.first_air_date).getFullYear()
-                document.getElementById('FechaEstreno').textContent = fecha
-
-                const duracion = data.runtime 
-                    ? data.runtime + ' Mins'
-                    : data.episode_run_time?.[0] 
-                        ? data.episode_run_time[0] + ' Mins'
-                        : 'Duración desconocida'  // ← Si no hay duración
-
-                document.getElementById('Duración').textContent = duracion       
-
-                const tbody = document.querySelector('tbody')
-                const actores = data.credits.cast.slice(0, 5)
-
-                actores.forEach(actor => {
-
-                    const fila = document.createElement('tr')
-                    fila.innerHTML = `
-                        <td>${actor.name} (${actor.character})</td>
-                        <td><img src="${TMDB.getImageUrl(actor.profile_path)}"></td>
-                    `
-                    tbody.appendChild(fila)
-                })
-
-
-                const img = document.createElement('img')
-                img.src = TMDB.getImageUrl(data.poster_path)                
-                document.getElementById('imagen').appendChild(img)
-
-                if (Auth.isAuthenticated()) {
-                    await cargarBotonesListas(data)
-                    mostrarFormularioChat()
-                }
-
-                cargarMensajes()
-
-            }
-
-            cargarDetalles()
-
-            
-
-            
-        })
-        
-
+        cargarDetalles()
+    })
     </script>
 </body>
 </html>

@@ -4,9 +4,9 @@ const { pool } = require('../config/mysql');
 const saveContent = async (req, res, next) => {
     try {
         const {
-            tmdb_id,           // ← CORREGIDO (era tmbd_id)
+            tmdb_id,
             type,
-            title,             // ← AÑADIDO (faltaba)
+            title,
             original_title,
             synopsis,
             year,
@@ -29,7 +29,7 @@ const saveContent = async (req, res, next) => {
         // Verificar si ya existe en BD
         const [existing] = await pool.query(
             'SELECT id FROM content WHERE tmdb_id = ? AND type = ?',
-            [tmdb_id, type]    // ← CORREGIDO (era tmbd_id)
+            [tmdb_id, type]    
         );
 
         if (existing.length > 0) {
@@ -45,9 +45,9 @@ const saveContent = async (req, res, next) => {
             `INSERT INTO content
             (tmdb_id, type, title, original_title, synopsis, year, duration, poster_url, backdrop_url, genres, director, cast) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            // ↑ CORREGIDO: original_title y synopsis
+           
             [
-                tmdb_id,        // ← CORREGIDO (era tmbd_id)
+                tmdb_id,        
                 type,
                 title,
                 original_title,
@@ -67,7 +67,7 @@ const saveContent = async (req, res, next) => {
             message: 'Contenido guardado correctamente',
             data: {
                 id: result.insertId,
-                tmdb_id,        // ← CORREGIDO (era tmbd_id)
+                tmdb_id,        
                 type,
                 title
             }
@@ -115,10 +115,10 @@ const getContentById = async (req, res, next) => {
 
 // Obtener o crear por TMDB ID
 const getOrCreateByTmdbId = async (req, res, next) => {
-    // ↑ CORREGIDO: TmdbId (era TmbId)
+    
     try {
         const { tmdbId, type } = req.params;
-        // ↑ CORREGIDO: tmdbId (era tmbdId)
+        
 
         const [existing] = await pool.query(
             'SELECT * FROM content WHERE tmdb_id = ? AND type = ?', 
@@ -187,19 +187,19 @@ const searchContent = async (req, res, next) => {
 
         if (query) {
             sql += ' AND (title LIKE ? OR original_title LIKE ?)';
-            // ↑ AÑADIDO espacio antes de AND
+            
             params.push(`%${query}%`, `%${query}%`);
-            // ↑ CORREGIDO: faltaban %% al final
+            
         }
 
         if (type && ['movie', 'series', 'anime'].includes(type)) {
             sql += ' AND type = ?';
-            // ↑ AÑADIDO espacio antes de AND
+            
             params.push(type);
         }
 
         sql += ' ORDER BY rating DESC, year DESC LIMIT 20';
-        // ↑ AÑADIDO espacio antes de ORDER
+        
 
         const [results] = await pool.query(sql, params);
 

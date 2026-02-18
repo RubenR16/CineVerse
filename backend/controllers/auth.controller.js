@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/mysql');
 
-// 📝 REGISTRAR USUARIO
+// REGISTRAR USUARIO
 const register = async (req, res, next) => {
     try {
         // 1. Obtener datos del body
@@ -38,7 +38,6 @@ const register = async (req, res, next) => {
 
         // 4. Encriptar la contraseña con bcrypt
         const hashedPassword = await bcrypt.hash(password, 10);
-        // password: "123456" → hashedPassword: "$2a$10$xGz..."
 
         // 5. Insertar usuario en la base de datos
         const [result] = await pool.query(
@@ -86,7 +85,7 @@ const register = async (req, res, next) => {
     }
 };
 
-// 🔑 LOGIN
+// LOGIN
 const login = async (req, res, next) => {
     try {
         // 1. Obtener email y password
@@ -117,7 +116,6 @@ const login = async (req, res, next) => {
 
         // 4. Verificar la contraseña
         const isValidPassword = await bcrypt.compare(password, user.password);
-        // bcrypt.compare("123456", "$2a$10$xGz...") → true o false
 
         if (!isValidPassword) {
             return res.status(401).json({

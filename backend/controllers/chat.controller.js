@@ -1,7 +1,7 @@
 const Message = require('../models/Message');
 const { pool } = require('../config/mysql');
 
-// 📨 OBTENER MENSAJES DE UN CONTENIDO
+//OBTENER MENSAJES DE UN CONTENIDO
 const getMessages = async (req, res, next) => {
     try {
         const { contentId } = req.params;
@@ -25,7 +25,7 @@ const getMessages = async (req, res, next) => {
     }
 };
 
-// ✍️ CREAR NUEVO MENSAJE
+//CREAR NUEVO MENSAJE
 const createMessage = async (req, res, next) => {
     try {
         const { contentId, message } = req.body;
@@ -83,7 +83,7 @@ const createMessage = async (req, res, next) => {
     }
 };
 
-// ✏️ EDITAR MENSAJE PROPIO
+//EDITAR MENSAJE PROPIO
 const updateMessage = async (req, res, next) => {
     try {
         const { messageId } = req.params;
@@ -133,7 +133,7 @@ const updateMessage = async (req, res, next) => {
     }
 };
 
-// 🗑️ ELIMINAR MENSAJE PROPIO
+// ELIMINAR MENSAJE PROPIO
 const deleteMessage = async (req, res, next) => {
     try {
         const { messageId } = req.params;
